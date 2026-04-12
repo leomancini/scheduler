@@ -114,17 +114,21 @@ function EventPage({ slug }) {
     setNameSet(true);
   }
 
-  async function toggle(dateStr) {
+  async function toggle(dateStr, e) {
     if (!name) return;
     const next = new Set(selectedDates);
     const adding = !next.has(dateStr);
     if (adding) next.add(dateStr);
     else next.delete(dateStr);
-    if (adding) {
+    if (adding && e) {
+      const rect = e.currentTarget.getBoundingClientRect();
       confetti({
         particleCount: 80,
         spread: 60,
-        origin: { y: 0.7 },
+        origin: {
+          x: (rect.left + rect.width / 2) / window.innerWidth,
+          y: (rect.top + rect.height / 2) / window.innerHeight,
+        },
         disableForReducedMotion: true,
       });
     }
@@ -269,7 +273,7 @@ function EventPage({ slug }) {
             const past = dateStr < todayStr;
 
             return (
-              <Cell key={day} onClick={() => !past && toggle(dateStr)} $past={past}>
+              <Cell key={day} onClick={(e) => !past && toggle(dateStr, e)} $past={past}>
                 <DayNum $selected={selected} $past={past}>
                   {day}
                 </DayNum>
@@ -349,10 +353,15 @@ const Btn = styled.button`
   font-weight: 600;
   color: var(--bg);
   text-transform: uppercase;
-
   cursor: pointer;
   transition: opacity 0.15s;
-  &:hover {
+  -webkit-tap-highlight-color: transparent;
+  @media (hover: hover) {
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+  &:active {
     opacity: 0.85;
   }
   &:disabled {
@@ -362,7 +371,7 @@ const Btn = styled.button`
 `;
 
 const NameInput = styled.input`
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: 8px;
   padding: 12px 16px;
   font-family: inherit;
@@ -406,7 +415,7 @@ const TopBar = styled.div`
 `;
 
 const TitleInput = styled.input`
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: 8px;
   padding: 12px 16px;
   font-family: inherit;
@@ -450,10 +459,15 @@ const CopyBtn = styled.button`
   font-weight: 600;
   color: var(--bg);
   text-transform: uppercase;
-
   cursor: pointer;
   transition: opacity 0.15s;
-  &:hover {
+  -webkit-tap-highlight-color: transparent;
+  @media (hover: hover) {
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+  &:active {
     opacity: 0.85;
   }
 `;
