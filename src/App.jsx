@@ -1,18 +1,493 @@
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import styled from "styled-components";
 
-const Page = styled.div`
+function getSlug() {
+  const path = window.location.pathname.slice(1);
+  return path || null;
+}
+
+function daysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function startDay(year, month) {
+  const d = new Date(year, month, 1).getDay();
+  return (d + 6) % 7; // Monday = 0
+}
+
+function fmt(year, month, day) {
+  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function fmtDisplay(dateStr) {
+  const d = new Date(dateStr + "T12:00:00");
+  return d.toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+// --- App ---
+
+export default function App() {
+  const slug = getSlug();
+  if (!slug) return <HomePage />;
+  return <EventPage slug={slug} />;
+}
+
+// --- Home ---
+
+function HomePage() {
+  const [creating, setCreating] = useState(false);
+
+  async function create() {
+    setCreating(true);
+    const res = await fetch("/api/events", { method: "POST" });
+    const { slug } = await res.json();
+    window.location.href = `/${slug}`;
+  }
+
+  return (
+    <Center>
+      <HomeWrap>
+        <Logo>Scheduler</Logo>
+        <Tagline>Find a date that works for everyone</Tagline>
+        <Btn onClick={create} disabled={creating}>
+          {creating ? "..." : "New"}
+        </Btn>
+      </HomeWrap>
+    </Center>
+  );
+}
+
+// --- Event Page ---
+
+function EventPage({ slug }) {
+  const [name, setName] = useState(
+    () => localStorage.getItem("scheduler_name") || ""
+  );
+  const [nameSet, setNameSet] = useState(
+    () => !!localStorage.getItem("scheduler_name")
+  );
+  const [nameInput, setNameInput] = useState("");
+  const [selectedDates, setSelectedDates] = useState(new Set());
+  const [responses, setResponses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const today = new Date();
+  const [viewYear, setViewYear] = useState(today.getFullYear());
+  const [viewMonth, setViewMonth] = useState(today.getMonth());
+
+  const load = useCallback(async () => {
+    const res = await fetch(`/api/events/${slug}`);
+    if (!res.ok) {
+      setNotFound(true);
+      setLoading(false);
+      return;
+    }
+    const data = await res.json();
+    setResponses(data.responses);
+    if (name) {
+      setSelectedDates(
+        new Set(data.responses.filter((r) => r.name === name).map((r) => r.date))
+      );
+    }
+    setLoading(false);
+  }, [slug, name]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function submitName() {
+    const n = nameInput.trim();
+    if (!n) return;
+    localStorage.setItem("scheduler_name", n);
+    setName(n);
+    setNameSet(true);
+  }
+
+  async function toggle(dateStr) {
+    if (!name) return;
+    const next = new Set(selectedDates);
+    if (next.has(dateStr)) next.delete(dateStr);
+    else next.add(dateStr);
+    setSelectedDates(next);
+    await fetch(`/api/events/${slug}/respond`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, dates: [...next] }),
+    });
+    load();
+  }
+
+  function copyLink() {
+    navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  function prevMonth() {
+    if (viewMonth === 0) {
+      setViewMonth(11);
+      setViewYear(viewYear - 1);
+    } else {
+      setViewMonth(viewMonth - 1);
+    }
+  }
+
+  function nextMonth() {
+    if (viewMonth === 11) {
+      setViewMonth(0);
+      setViewYear(viewYear + 1);
+    } else {
+      setViewMonth(viewMonth + 1);
+    }
+  }
+
+  if (loading) return <Center><Fade>...</Fade></Center>;
+  if (notFound) return <Center><Fade>Not found</Fade></Center>;
+
+  if (!nameSet) {
+    return (
+      <Center>
+        <HomeWrap>
+          <Logo>What's your name?</Logo>
+          <NameInput
+            value={nameInput}
+            onChange={(e) => setNameInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && submitName()}
+            placeholder="Name"
+            autoFocus
+          />
+          <Btn onClick={submitName}>Continue</Btn>
+        </HomeWrap>
+      </Center>
+    );
+  }
+
+  // Build date → names map
+  const dateMap = {};
+  responses.forEach((r) => {
+    if (!dateMap[r.date]) dateMap[r.date] = [];
+    dateMap[r.date].push(r.name);
+  });
+
+  const days = daysInMonth(viewYear, viewMonth);
+  const offset = startDay(viewYear, viewMonth);
+  const monthLabel = new Date(viewYear, viewMonth).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+  const todayStr = fmt(today.getFullYear(), today.getMonth(), today.getDate());
+
+  const summary = Object.entries(dateMap)
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+
+  return (
+    <Page>
+      <TopBar>
+        <Instruction>Choose dates that work for you</Instruction>
+      </TopBar>
+
+      <CalendarWrap>
+        <MonthNav>
+          <Arrow onClick={prevMonth}>&#x2190;</Arrow>
+          <MonthLabel>{monthLabel}</MonthLabel>
+          <Arrow onClick={nextMonth}>&#x2192;</Arrow>
+        </MonthNav>
+
+        <WeekRow>
+          {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+            <WeekDay key={i}>{d}</WeekDay>
+          ))}
+        </WeekRow>
+
+        <Grid>
+          {Array.from({ length: offset }).map((_, i) => (
+            <Cell key={`blank-${i}`} />
+          ))}
+          {Array.from({ length: days }).map((_, i) => {
+            const day = i + 1;
+            const dateStr = fmt(viewYear, viewMonth, day);
+            const selected = selectedDates.has(dateStr);
+            const others = (dateMap[dateStr] || []).filter((n) => n !== name);
+            const past = dateStr < todayStr;
+
+            return (
+              <Cell key={day} onClick={() => !past && toggle(dateStr)} $past={past}>
+                <DayNum $selected={selected} $past={past}>
+                  {day}
+                </DayNum>
+                {others.length > 0 && <Dot>{others.length}</Dot>}
+              </Cell>
+            );
+          })}
+        </Grid>
+      </CalendarWrap>
+
+      {summary.length > 0 && (
+        <Summary>
+          {summary.map(([date, names]) => (
+            <SummaryRow key={date}>
+              <SDate>{fmtDisplay(date)}</SDate>
+              <SNames>
+                {names.map((n) => (
+                  <Name key={n} $me={n === name}>{n}</Name>
+                ))}
+              </SNames>
+            </SummaryRow>
+          ))}
+        </Summary>
+      )}
+      <Footer>
+        <CopyBtn onClick={copyLink}>{copied ? "Copied" : "Copy Link"}</CopyBtn>
+      </Footer>
+    </Page>
+  );
+}
+
+// --- Styled ---
+
+const Center = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
-  font-size: 24px;
-  color: #333;
+  min-height: 100vh;
+  padding: 24px;
 `;
 
-function App() {
-  return <Page>Hello world!</Page>;
-}
+const HomeWrap = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+`;
 
-export default App;
+const Logo = styled.h1`
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+`;
 
+const Tagline = styled.p`
+  font-size: 16px;
+  color: #888;
+`;
+
+const Btn = styled.button`
+  background: #111;
+  color: #fff;
+  border: none;
+  padding: 12px 36px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  &:hover {
+    opacity: 0.85;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+`;
+
+const NameInput = styled.input`
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: inherit;
+  font-size: 18px;
+  outline: none;
+  width: 220px;
+  text-align: center;
+  &:focus {
+    border-color: #111;
+  }
+`;
+
+const Fade = styled.p`
+  color: #ccc;
+  font-size: 16px;
+`;
+
+const Page = styled.div`
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+`;
+
+const TopBar = styled.div`
+  text-align: center;
+  margin-bottom: 32px;
+`;
+
+const Instruction = styled.span`
+  font-size: 16px;
+  font-weight: 600;
+  color: #111;
+  letter-spacing: -0.02em;
+`;
+
+const Footer = styled.div`
+  text-align: center;
+  margin-top: 32px;
+`;
+
+const CopyBtn = styled.button`
+  background: #111;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 0;
+  width: 100%;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  &:hover {
+    opacity: 0.85;
+  }
+`;
+
+const CalendarWrap = styled.div`
+  margin-bottom: 32px;
+`;
+
+const MonthNav = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: center;
+  margin-bottom: 16px;
+`;
+
+const MonthLabel = styled.span`
+  font-size: 16px;
+  font-weight: 400;
+  color: #111;
+  text-align: center;
+  grid-column: 2 / 7;
+`;
+
+const Arrow = styled.button`
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 300;
+  cursor: pointer;
+  padding: 4px 0;
+  color: #888;
+  &:first-child {
+    text-align: center;
+  }
+  &:last-child {
+    text-align: center;
+    grid-column: 7;
+  }
+  border-radius: 4px;
+  &:hover {
+    background: #f5f5f5;
+    color: #111;
+  }
+`;
+
+const WeekRow = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 4px;
+`;
+
+const WeekDay = styled.div`
+  text-align: center;
+  font-size: 13px;
+  color: #bbb;
+  font-weight: 500;
+  padding: 4px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+`;
+
+const Grid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+`;
+
+const Cell = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  cursor: ${(p) => (p.$past ? "default" : "pointer")};
+  -webkit-tap-highlight-color: transparent;
+`;
+
+const DayNum = styled.span`
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 1px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: ${(p) => (p.$selected ? "600" : "400")};
+  background: ${(p) => (p.$selected ? "#111" : "transparent")};
+  color: ${(p) => (p.$selected ? "#fff" : p.$past ? "#ccc" : "#333")};
+  transition: all 0.15s;
+  ${Cell}:hover & {
+    background: ${(p) => (p.$past ? "transparent" : p.$selected ? "#111" : "#f0f0f0")};
+  }
+`;
+
+const Dot = styled.span`
+  font-size: 11px;
+  color: #aaa;
+  margin-top: 2px;
+  font-weight: 500;
+`;
+
+const Summary = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-top: 1px solid #f0f0f0;
+  padding-top: 24px;
+`;
+
+const SummaryRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 0;
+`;
+
+const SDate = styled.span`
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  flex-shrink: 0;
+`;
+
+const SNames = styled.div`
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+`;
+
+const Name = styled.span`
+  font-size: 16px;
+  color: ${(p) => (p.$me ? "#111" : "#999")};
+  font-weight: ${(p) => (p.$me ? "500" : "400")};
+`;
