@@ -454,13 +454,15 @@ const WeekDay = styled.div`
 const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+  gap: 12px;
 `;
 
 const Cell = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
+  height: 56px;
   padding: 6px 0;
   cursor: ${(p) => (p.$past ? "default" : "pointer")};
   -webkit-tap-highlight-color: transparent;
@@ -468,12 +470,16 @@ const Cell = styled.div`
 
 const DayNum = styled.span`
   width: 38px;
+  min-width: 38px;
   height: 38px;
+  min-height: 38px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   padding-bottom: 1px;
   border-radius: 50%;
+  aspect-ratio: 1;
   font-size: 16px;
   font-weight: ${(p) => (p.$selected ? "600" : "400")};
   background: ${(p) => (p.$selected ? "#111" : "transparent")};
