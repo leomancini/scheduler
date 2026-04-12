@@ -54,8 +54,8 @@ function HomePage() {
       <HomeWrap>
         <Logo>Scheduler</Logo>
         <Tagline>Find a date that works for everyone</Tagline>
-        <Btn onClick={create} disabled={creating}>
-          {creating ? "..." : "New Event"}
+        <Btn onClick={create} disabled={creating} style={{ marginTop: 8 }}>
+          {creating ? "..." : "Create Event"}
         </Btn>
       </HomeWrap>
     </Center>
@@ -346,23 +346,31 @@ const Btn = styled.button`
   background: var(--fg);
   border: none;
   border-radius: 8px;
-  padding: 12px 0;
+  padding: 12px 32px;
   width: 100%;
+  @media (min-width: 601px) {
+    width: auto;
+  }
   font-family: inherit;
   font-size: 16px;
   font-weight: 600;
   color: var(--bg);
   text-transform: uppercase;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity 0.15s, transform 0.15s;
   -webkit-tap-highlight-color: transparent;
   @media (hover: hover) {
     &:hover {
+      opacity: 0.8;
+    }
+    &:hover:active {
       opacity: 0.6;
+      transform: scale(0.98);
     }
   }
   &:active {
     opacity: 0.6;
+    transform: scale(0.98);
   }
   &:disabled {
     opacity: 0.5;
@@ -406,12 +414,12 @@ const CenterPage = styled.div`
 const Page = styled.div`
   max-width: 400px;
   margin: 0 auto;
-  padding: 24px 16px 64px;
+  padding: 40px 16px 64px;
 `;
 
 const TopBar = styled.div`
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 20px;
 `;
 
 const TitleInput = styled.input`
@@ -452,23 +460,31 @@ const CopyBtn = styled.button`
   background: var(--fg);
   border: none;
   border-radius: 8px;
-  padding: 12px 0;
+  padding: 12px 32px;
   width: 100%;
+  @media (min-width: 601px) {
+    width: auto;
+  }
   font-family: inherit;
   font-size: 16px;
   font-weight: 600;
   color: var(--bg);
   text-transform: uppercase;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity 0.15s, transform 0.15s;
   -webkit-tap-highlight-color: transparent;
   @media (hover: hover) {
     &:hover {
+      opacity: 0.8;
+    }
+    &:hover:active {
       opacity: 0.6;
+      transform: scale(0.98);
     }
   }
   &:active {
     opacity: 0.6;
+    transform: scale(0.98);
   }
 `;
 
@@ -508,7 +524,7 @@ const Arrow = styled.button`
   font-weight: 400;
   cursor: pointer;
   padding: 4px 0;
-  color: var(--fg-muted);
+  color: var(--fg);
   visibility: ${(p) => (p.$disabled ? "hidden" : "visible")};
   text-align: center;
   display: flex;
@@ -583,7 +599,6 @@ const DayNum = styled.span`
   font-weight: ${(p) => (p.$selected ? "600" : "400")};
   background: ${(p) => (p.$selected ? "var(--fg)" : "transparent")};
   color: ${(p) => (p.$selected ? "var(--bg)" : p.$past ? "var(--fg-muted)" : "var(--fg)")};
-  transition: all 0.15s;
   @media (hover: hover) {
     ${Cell}:hover & {
       background: ${(p) => (p.$past ? "transparent" : p.$selected ? "var(--fg)" : "var(--border)")};
@@ -607,8 +622,7 @@ const Summary = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1px;
-  border-top: 2px solid var(--border);
-  padding-top: 32px;
+  padding-top: 16px;
 `;
 
 const SummaryRow = styled.div`
