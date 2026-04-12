@@ -404,6 +404,8 @@ const MonthLabel = styled.span`
   color: var(--fg);
   text-align: center;
   grid-column: 2 / 7;
+  user-select: none;
+  -webkit-user-select: none;
   margin-bottom: 16px;
   display: flex;
   align-items: center;
@@ -430,6 +432,8 @@ const Arrow = styled.button`
   margin-bottom: 16px;
   border-radius: 4px;
   -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
   @media (hover: hover) {
     &:hover {
       background: var(--bg-hover);
