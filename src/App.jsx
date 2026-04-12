@@ -130,7 +130,10 @@ function EventPage({ slug }) {
     setTimeout(() => setCopied(false), 2000);
   }
 
+  const isCurrentMonth = viewYear === today.getFullYear() && viewMonth === today.getMonth();
+
   function prevMonth() {
+    if (isCurrentMonth) return;
     if (viewMonth === 0) {
       setViewMonth(11);
       setViewYear(viewYear - 1);
@@ -195,7 +198,7 @@ function EventPage({ slug }) {
 
       <CalendarWrap>
         <MonthNav>
-          <Arrow onClick={prevMonth}>&#x2190;</Arrow>
+          <Arrow onClick={prevMonth} $disabled={isCurrentMonth}>&#x2190;</Arrow>
           <MonthLabel>{monthLabel}</MonthLabel>
           <Arrow onClick={nextMonth}>&#x2192;</Arrow>
         </MonthNav>
@@ -331,10 +334,9 @@ const CenterPage = styled.div`
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  padding: 24px;
+  padding: 24px 16px;
   @media (max-width: 600px) {
     align-items: flex-start;
-    padding-top: 48px;
   }
 `;
 
@@ -408,6 +410,7 @@ const Arrow = styled.button`
   cursor: pointer;
   padding: 4px 0;
   color: #888;
+  visibility: ${(p) => (p.$disabled ? "hidden" : "visible")};
   &:first-child {
     text-align: center;
   }
@@ -416,9 +419,19 @@ const Arrow = styled.button`
     grid-column: 7;
   }
   border-radius: 4px;
-  &:hover {
+  -webkit-tap-highlight-color: transparent;
+  @media (hover: hover) {
+    &:hover {
+      background: #f5f5f5;
+      color: #111;
+    }
+  }
+  &:active {
     background: #f5f5f5;
     color: #111;
+  }
+  &:focus {
+    outline: none;
   }
 `;
 
