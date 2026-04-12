@@ -153,11 +153,9 @@ function EventPage({ slug }) {
 
   if (!nameSet) {
     return (
-      <Page>
-        <TopBar>
-          <Instruction>What's your name?</Instruction>
-        </TopBar>
+      <CenterPage>
         <HomeWrap>
+          <Instruction>What's your name?</Instruction>
           <NameInput
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
@@ -167,7 +165,7 @@ function EventPage({ slug }) {
           />
           <Btn onClick={submitName}>Continue</Btn>
         </HomeWrap>
-      </Page>
+      </CenterPage>
     );
   }
 
@@ -326,6 +324,18 @@ const NameInput = styled.input`
 const Fade = styled.p`
   color: #ccc;
   font-size: 16px;
+`;
+
+const CenterPage = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  @media (max-width: 600px) {
+    align-items: flex-start;
+    padding-top: 48px;
+  }
 `;
 
 const Page = styled.div`
