@@ -55,7 +55,7 @@ function HomePage() {
         <Logo>Scheduler</Logo>
         <Tagline>Find a date that works for everyone</Tagline>
         <Btn onClick={create} disabled={creating}>
-          {creating ? "..." : "New"}
+          {creating ? "..." : "New Event"}
         </Btn>
       </HomeWrap>
     </Center>
@@ -326,7 +326,7 @@ const HomeWrap = styled.div`
 const Logo = styled.h1`
   font-size: 24px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  text-align: center;
 `;
 
 const Tagline = styled.p`
@@ -345,7 +345,7 @@ const Btn = styled.button`
   font-weight: 600;
   color: var(--bg);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+
   cursor: pointer;
   transition: opacity 0.15s;
   &:hover {
@@ -446,7 +446,7 @@ const CopyBtn = styled.button`
   font-weight: 600;
   color: var(--bg);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+
   cursor: pointer;
   transition: opacity 0.15s;
   &:hover {
@@ -530,7 +530,7 @@ const WeekDay = styled.div`
   font-weight: 400;
   padding: 4px 0 8px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+
 `;
 
 const Grid = styled.div`
