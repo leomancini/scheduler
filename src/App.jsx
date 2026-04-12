@@ -586,11 +586,13 @@ const DayNum = styled.span`
   transition: all 0.15s;
   @media (hover: hover) {
     ${Cell}:hover & {
-      opacity: ${(p) => (p.$past ? "1" : "0.6")};
+      background: ${(p) => (p.$past ? "transparent" : p.$selected ? "var(--fg)" : "var(--border)")};
+      opacity: ${(p) => (p.$past ? "1" : p.$selected ? "0.6" : "1")};
     }
   }
   ${Cell}:active & {
-    opacity: ${(p) => (p.$past ? "1" : "0.6")};
+    background: ${(p) => (p.$past ? "transparent" : p.$selected ? "var(--fg)" : "var(--border)")};
+    opacity: ${(p) => (p.$past ? "1" : p.$selected ? "0.6" : "1")};
   }
 `;
 
