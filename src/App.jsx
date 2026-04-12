@@ -306,12 +306,9 @@ const Center = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
+  height: 100vh;
   padding: 24px;
-  @media (max-width: 600px) {
-    align-items: flex-start;
-    padding-top: 48px;
-  }
+  overflow: hidden;
 `;
 
 const HomeWrap = styled.div`
@@ -332,6 +329,7 @@ const Logo = styled.h1`
 const Tagline = styled.p`
   font-size: 16px;
   color: var(--fg-muted);
+  text-align: center;
 `;
 
 const Btn = styled.button`
