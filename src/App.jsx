@@ -306,9 +306,15 @@ const Center = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  height: 100dvh;
   padding: 24px;
   overflow: hidden;
+  position: fixed;
+  inset: 0;
+  @media (max-width: 600px) {
+    align-items: flex-start;
+    padding-top: 24px;
+  }
 `;
 
 const HomeWrap = styled.div`
