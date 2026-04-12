@@ -524,13 +524,11 @@ const Arrow = styled.button`
   -webkit-user-select: none;
   @media (hover: hover) {
     &:hover {
-      background: var(--bg-hover);
-      color: var(--fg);
+      opacity: 0.6;
     }
   }
   &:active {
-    background: var(--bg-hover);
-    color: var(--fg);
+    opacity: 0.6;
   }
   &:focus {
     outline: none;
@@ -588,11 +586,11 @@ const DayNum = styled.span`
   transition: all 0.15s;
   @media (hover: hover) {
     ${Cell}:hover & {
-      background: ${(p) => (p.$past ? "transparent" : p.$selected ? "var(--fg)" : "var(--bg-hover)")};
+      opacity: ${(p) => (p.$past ? "1" : "0.6")};
     }
   }
   ${Cell}:active & {
-    background: ${(p) => (p.$past ? "transparent" : p.$selected ? "var(--fg)" : "var(--bg-hover)")};
+    opacity: ${(p) => (p.$past ? "1" : "0.6")};
   }
 `;
 
