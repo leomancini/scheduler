@@ -193,7 +193,7 @@ function EventPage({ slug }) {
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submitName()}
-            placeholder="NAME"
+            placeholder="YOUR NAME"
             autoFocus
             autoComplete="off"
             data-1p-ignore
