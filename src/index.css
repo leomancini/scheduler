@@ -22,6 +22,11 @@
   }
 }
 
+button {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 body {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   -webkit-font-smoothing: antialiased;

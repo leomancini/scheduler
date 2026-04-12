@@ -358,11 +358,11 @@ const Btn = styled.button`
   -webkit-tap-highlight-color: transparent;
   @media (hover: hover) {
     &:hover {
-      opacity: 0.85;
+      opacity: 0.6;
     }
   }
   &:active {
-    opacity: 0.85;
+    opacity: 0.6;
   }
   &:disabled {
     opacity: 0.5;
@@ -464,11 +464,11 @@ const CopyBtn = styled.button`
   -webkit-tap-highlight-color: transparent;
   @media (hover: hover) {
     &:hover {
-      opacity: 0.85;
+      opacity: 0.6;
     }
   }
   &:active {
-    opacity: 0.85;
+    opacity: 0.6;
   }
 `;
 
