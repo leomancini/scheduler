@@ -16,9 +16,16 @@ db.pragma("journal_mode = WAL");
 db.exec(`
   CREATE TABLE IF NOT EXISTS events (
     slug TEXT PRIMARY KEY,
+    title TEXT DEFAULT '',
     created_at TEXT DEFAULT (datetime('now'))
   )
 `);
+
+try {
+  db.exec(`ALTER TABLE events ADD COLUMN title TEXT DEFAULT ''`);
+} catch (e) {
+  // column already exists
+}
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS responses (
@@ -53,6 +60,17 @@ app.get("/api/events/:slug", (req, res) => {
     .all(req.params.slug);
 
   res.json({ event, responses });
+});
+
+app.post("/api/events/:slug/title", (req, res) => {
+  const { title } = req.body;
+  const { slug } = req.params;
+
+  const event = db.prepare("SELECT * FROM events WHERE slug = ?").get(slug);
+  if (!event) return res.status(404).json({ error: "Not found" });
+
+  db.prepare("UPDATE events SET title = ? WHERE slug = ?").run(title, slug);
+  res.json({ ok: true });
 });
 
 app.post("/api/events/:slug/respond", (req, res) => {

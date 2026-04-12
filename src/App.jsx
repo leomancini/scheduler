@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import styled from "styled-components";
 
 function getSlug() {
@@ -76,6 +76,8 @@ function EventPage({ slug }) {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [title, setTitle] = useState("");
+  const titleTimer = useRef(null);
 
   const today = new Date();
   const [viewYear, setViewYear] = useState(today.getFullYear());
@@ -89,6 +91,7 @@ function EventPage({ slug }) {
       return;
     }
     const data = await res.json();
+    setTitle(data.event.title || "");
     setResponses(data.responses);
     if (name) {
       setSelectedDates(
@@ -122,6 +125,19 @@ function EventPage({ slug }) {
       body: JSON.stringify({ name, dates: [...next] }),
     });
     load();
+  }
+
+  function handleTitleChange(e) {
+    const val = e.target.value;
+    setTitle(val);
+    if (titleTimer.current) clearTimeout(titleTimer.current);
+    titleTimer.current = setTimeout(() => {
+      fetch(`/api/events/${slug}/title`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: val }),
+      });
+    }, 500);
   }
 
   function copyLink() {
@@ -193,6 +209,11 @@ function EventPage({ slug }) {
   return (
     <Page>
       <TopBar>
+        <TitleInput
+          value={title}
+          onChange={handleTitleChange}
+          placeholder="EVENT NAME"
+        />
         <Instruction>Choose dates that work for you</Instruction>
       </TopBar>
 
@@ -353,11 +374,33 @@ const TopBar = styled.div`
   margin-bottom: 32px;
 `;
 
-const Instruction = styled.span`
-  font-size: 16px;
+const TitleInput = styled.input`
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: inherit;
+  font-size: 18px;
   font-weight: 600;
+  text-transform: uppercase;
+  outline: none;
+  width: 100%;
+  text-align: center;
+  background: var(--bg);
   color: var(--fg);
-  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  &:focus {
+    border-color: var(--fg);
+  }
+  &::placeholder {
+    color: var(--fg-muted);
+    font-weight: 400;
+  }
+`;
+
+const Instruction = styled.span`
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--fg-muted);
 `;
 
 const Footer = styled.div`
