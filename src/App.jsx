@@ -183,7 +183,7 @@ function EventPage({ slug }) {
   const offset = startDay(viewYear, viewMonth);
   const monthLabel = new Date(viewYear, viewMonth).toLocaleDateString("en-US", {
     month: "long",
-    year: "numeric",
+    ...(viewYear !== today.getFullYear() && { year: "numeric" }),
   });
   const todayStr = fmt(today.getFullYear(), today.getMonth(), today.getDate());
 
@@ -401,6 +401,9 @@ const MonthLabel = styled.span`
   text-align: center;
   grid-column: 2 / 7;
   margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 const Arrow = styled.button`
@@ -414,6 +417,9 @@ const Arrow = styled.button`
   color: #888;
   visibility: ${(p) => (p.$disabled ? "hidden" : "visible")};
   text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   &:last-child {
     grid-column: 7;
   }
