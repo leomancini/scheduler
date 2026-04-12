@@ -383,14 +383,15 @@ const CopyBtn = styled.button`
 `;
 
 const CalendarWrap = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  column-gap: 12px;
+  row-gap: 0;
   margin-bottom: 32px;
 `;
 
 const MonthNav = styled.div`
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  align-items: center;
-  margin-bottom: 16px;
+  display: contents;
 `;
 
 const MonthLabel = styled.span`
@@ -399,6 +400,7 @@ const MonthLabel = styled.span`
   color: #111;
   text-align: center;
   grid-column: 2 / 7;
+  margin-bottom: 16px;
 `;
 
 const Arrow = styled.button`
@@ -406,18 +408,16 @@ const Arrow = styled.button`
   border: none;
   font-family: inherit;
   font-size: 20px;
-  font-weight: 300;
+  font-weight: 500;
   cursor: pointer;
   padding: 4px 0;
   color: #888;
   visibility: ${(p) => (p.$disabled ? "hidden" : "visible")};
-  &:first-child {
-    text-align: center;
-  }
+  text-align: center;
   &:last-child {
-    text-align: center;
     grid-column: 7;
   }
+  margin-bottom: 16px;
   border-radius: 4px;
   -webkit-tap-highlight-color: transparent;
   @media (hover: hover) {
@@ -436,25 +436,21 @@ const Arrow = styled.button`
 `;
 
 const WeekRow = styled.div`
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  margin-bottom: 4px;
+  display: contents;
 `;
 
 const WeekDay = styled.div`
   text-align: center;
-  font-size: 13px;
-  color: #bbb;
+  font-size: 16px;
+  color: #ccc;
   font-weight: 500;
-  padding: 4px 0;
+  padding: 4px 0 8px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 `;
 
 const Grid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 12px;
+  display: contents;
 `;
 
 const Cell = styled.div`
@@ -464,6 +460,7 @@ const Cell = styled.div`
   justify-content: flex-start;
   height: 56px;
   padding: 6px 0;
+  margin-top: 6px;
   cursor: ${(p) => (p.$past ? "default" : "pointer")};
   -webkit-tap-highlight-color: transparent;
 `;
