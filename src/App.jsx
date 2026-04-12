@@ -390,6 +390,8 @@ const CalendarWrap = styled.div`
   column-gap: 12px;
   row-gap: 0;
   margin-bottom: 20px;
+  user-select: none;
+  -webkit-user-select: none;
 `;
 
 const MonthNav = styled.div`
