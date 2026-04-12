@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import styled from "styled-components";
+import confetti from "canvas-confetti";
 
 function getSlug() {
   const path = window.location.pathname.slice(1);
@@ -116,8 +117,17 @@ function EventPage({ slug }) {
   async function toggle(dateStr) {
     if (!name) return;
     const next = new Set(selectedDates);
-    if (next.has(dateStr)) next.delete(dateStr);
-    else next.add(dateStr);
+    const adding = !next.has(dateStr);
+    if (adding) next.add(dateStr);
+    else next.delete(dateStr);
+    if (adding) {
+      confetti({
+        particleCount: 80,
+        spread: 60,
+        origin: { y: 0.7 },
+        disableForReducedMotion: true,
+      });
+    }
     setSelectedDates(next);
     await fetch(`/api/events/${slug}/respond`, {
       method: "POST",
@@ -181,6 +191,9 @@ function EventPage({ slug }) {
             onKeyDown={(e) => e.key === "Enter" && submitName()}
             placeholder="NAME"
             autoFocus
+            autoComplete="off"
+            data-1p-ignore
+            data-lpignore="true"
           />
           <Btn onClick={submitName}>Continue</Btn>
         </HomeWrap>
@@ -212,7 +225,21 @@ function EventPage({ slug }) {
         <TitleInput
           value={title}
           onChange={handleTitleChange}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              if (titleTimer.current) clearTimeout(titleTimer.current);
+              fetch(`/api/events/${slug}/title`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title }),
+              });
+              e.target.blur();
+            }
+          }}
           placeholder="EVENT NAME"
+          autoComplete="off"
+          data-1p-ignore
+          data-lpignore="true"
         />
         <Instruction>Choose dates that work for you</Instruction>
       </TopBar>
