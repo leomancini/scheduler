@@ -607,7 +607,7 @@ const Summary = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1px;
-  border-top: 1px solid var(--border);
+  border-top: 2px solid var(--border);
   padding-top: 32px;
 `;
 
