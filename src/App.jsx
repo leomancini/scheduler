@@ -384,7 +384,7 @@ const CopyBtn = styled.button`
 
 const CalendarWrap = styled.div`
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(38px, 1fr));
   column-gap: 12px;
   row-gap: 0;
   margin-bottom: 32px;
@@ -411,7 +411,7 @@ const Arrow = styled.button`
   border: none;
   font-family: inherit;
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 400;
   cursor: pointer;
   padding: 4px 0;
   color: #888;
@@ -449,7 +449,7 @@ const WeekDay = styled.div`
   text-align: center;
   font-size: 16px;
   color: #ccc;
-  font-weight: 500;
+  font-weight: 400;
   padding: 4px 0 8px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -469,6 +469,7 @@ const Cell = styled.div`
   margin-top: 6px;
   cursor: ${(p) => (p.$past ? "default" : "pointer")};
   -webkit-tap-highlight-color: transparent;
+  overflow: visible;
 `;
 
 const DayNum = styled.span`
@@ -481,6 +482,7 @@ const DayNum = styled.span`
   align-items: center;
   justify-content: center;
   padding-bottom: 1px;
+  letter-spacing: 0;
   border-radius: 50%;
   aspect-ratio: 1;
   font-size: 16px;
@@ -488,8 +490,12 @@ const DayNum = styled.span`
   background: ${(p) => (p.$selected ? "#111" : "transparent")};
   color: ${(p) => (p.$selected ? "#fff" : p.$past ? "#ccc" : "#333")};
   transition: all 0.15s;
-  ${Cell}:active &,
-  ${Cell}:hover & {
+  @media (hover: hover) {
+    ${Cell}:hover & {
+      background: ${(p) => (p.$past ? "transparent" : p.$selected ? "#111" : "#f0f0f0")};
+    }
+  }
+  ${Cell}:active & {
     background: ${(p) => (p.$past ? "transparent" : p.$selected ? "#111" : "#f0f0f0")};
   }
 `;
@@ -498,7 +504,7 @@ const Dot = styled.span`
   font-size: 11px;
   color: #aaa;
   margin-top: 2px;
-  font-weight: 500;
+  font-weight: 400;
 `;
 
 const Summary = styled.div`
@@ -524,7 +530,7 @@ const SDateRow = styled.div`
 
 const SDate = styled.span`
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: #333;
   flex-shrink: 0;
 `;
