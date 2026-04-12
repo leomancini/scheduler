@@ -283,11 +283,11 @@ const Logo = styled.h1`
 
 const Tagline = styled.p`
   font-size: 16px;
-  color: #888;
+  color: var(--fg-muted);
 `;
 
 const Btn = styled.button`
-  background: #111;
+  background: var(--fg);
   border: none;
   border-radius: 8px;
   padding: 12px 0;
@@ -295,7 +295,7 @@ const Btn = styled.button`
   font-family: inherit;
   font-size: 16px;
   font-weight: 600;
-  color: #fff;
+  color: var(--bg);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   cursor: pointer;
@@ -310,7 +310,7 @@ const Btn = styled.button`
 `;
 
 const NameInput = styled.input`
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px 16px;
   font-family: inherit;
@@ -319,13 +319,15 @@ const NameInput = styled.input`
   outline: none;
   width: 100%;
   text-align: center;
+  background: var(--bg);
+  color: var(--fg);
   &:focus {
-    border-color: #111;
+    border-color: var(--fg);
   }
 `;
 
 const Fade = styled.p`
-  color: #ccc;
+  color: var(--fg-muted);
   font-size: 16px;
 `;
 
@@ -354,7 +356,7 @@ const TopBar = styled.div`
 const Instruction = styled.span`
   font-size: 16px;
   font-weight: 600;
-  color: #111;
+  color: var(--fg);
   letter-spacing: -0.02em;
 `;
 
@@ -364,7 +366,7 @@ const Footer = styled.div`
 `;
 
 const CopyBtn = styled.button`
-  background: #111;
+  background: var(--fg);
   border: none;
   border-radius: 8px;
   padding: 12px 0;
@@ -372,7 +374,7 @@ const CopyBtn = styled.button`
   font-family: inherit;
   font-size: 16px;
   font-weight: 600;
-  color: #fff;
+  color: var(--bg);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   cursor: pointer;
@@ -387,7 +389,7 @@ const CalendarWrap = styled.div`
   grid-template-columns: repeat(7, minmax(38px, 1fr));
   column-gap: 12px;
   row-gap: 0;
-  margin-bottom: 32px;
+  margin-bottom: 20px;
 `;
 
 const MonthNav = styled.div`
@@ -397,7 +399,7 @@ const MonthNav = styled.div`
 const MonthLabel = styled.span`
   font-size: 16px;
   font-weight: 400;
-  color: #111;
+  color: var(--fg);
   text-align: center;
   grid-column: 2 / 7;
   margin-bottom: 16px;
@@ -414,7 +416,7 @@ const Arrow = styled.button`
   font-weight: 400;
   cursor: pointer;
   padding: 4px 0;
-  color: #888;
+  color: var(--fg-muted);
   visibility: ${(p) => (p.$disabled ? "hidden" : "visible")};
   text-align: center;
   display: flex;
@@ -428,13 +430,13 @@ const Arrow = styled.button`
   -webkit-tap-highlight-color: transparent;
   @media (hover: hover) {
     &:hover {
-      background: #f5f5f5;
-      color: #111;
+      background: var(--bg-hover);
+      color: var(--fg);
     }
   }
   &:active {
-    background: #f5f5f5;
-    color: #111;
+    background: var(--bg-hover);
+    color: var(--fg);
   }
   &:focus {
     outline: none;
@@ -448,7 +450,7 @@ const WeekRow = styled.div`
 const WeekDay = styled.div`
   text-align: center;
   font-size: 16px;
-  color: #ccc;
+  color: var(--fg-muted);
   font-weight: 400;
   padding: 4px 0 8px;
   text-transform: uppercase;
@@ -487,22 +489,22 @@ const DayNum = styled.span`
   aspect-ratio: 1;
   font-size: 16px;
   font-weight: ${(p) => (p.$selected ? "600" : "400")};
-  background: ${(p) => (p.$selected ? "#111" : "transparent")};
-  color: ${(p) => (p.$selected ? "#fff" : p.$past ? "#ccc" : "#333")};
+  background: ${(p) => (p.$selected ? "var(--fg)" : "transparent")};
+  color: ${(p) => (p.$selected ? "var(--bg)" : p.$past ? "var(--fg-muted)" : "var(--fg)")};
   transition: all 0.15s;
   @media (hover: hover) {
     ${Cell}:hover & {
-      background: ${(p) => (p.$past ? "transparent" : p.$selected ? "#111" : "#f0f0f0")};
+      background: ${(p) => (p.$past ? "transparent" : p.$selected ? "var(--fg)" : "var(--bg-hover)")};
     }
   }
   ${Cell}:active & {
-    background: ${(p) => (p.$past ? "transparent" : p.$selected ? "#111" : "#f0f0f0")};
+    background: ${(p) => (p.$past ? "transparent" : p.$selected ? "var(--fg)" : "var(--bg-hover)")};
   }
 `;
 
 const Dot = styled.span`
   font-size: 11px;
-  color: #aaa;
+  color: var(--fg-muted);
   margin-top: 2px;
   font-weight: 400;
 `;
@@ -511,8 +513,8 @@ const Summary = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1px;
-  border-top: 1px solid #f0f0f0;
-  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  padding-top: 32px;
 `;
 
 const SummaryRow = styled.div`
@@ -531,23 +533,23 @@ const SDateRow = styled.div`
 const SDate = styled.span`
   font-size: 16px;
   font-weight: 600;
-  color: #333;
+  color: var(--fg);
   flex-shrink: 0;
 `;
 
 const SCount = styled.span`
   font-size: 16px;
-  color: #999;
+  color: var(--fg-muted);
   font-weight: 400;
 `;
 
 const SNames = styled.div`
   font-size: 16px;
-  color: #111;
+  color: var(--fg);
 `;
 
 const Name = styled.span`
   font-size: 16px;
-  color: #111;
+  color: var(--fg);
   font-weight: 400;
 `;
