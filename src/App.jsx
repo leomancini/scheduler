@@ -22,7 +22,7 @@ function fmt(year, month, day) {
 function fmtDisplay(dateStr) {
   const d = new Date(dateStr + "T12:00:00");
   return d.toLocaleDateString("en-US", {
-    weekday: "short",
+    weekday: "long",
     month: "long",
     day: "numeric",
   });
@@ -153,19 +153,21 @@ function EventPage({ slug }) {
 
   if (!nameSet) {
     return (
-      <Center>
+      <Page>
+        <TopBar>
+          <Instruction>What's your name?</Instruction>
+        </TopBar>
         <HomeWrap>
-          <Logo>What's your name?</Logo>
           <NameInput
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submitName()}
-            placeholder="Name"
+            placeholder="NAME"
             autoFocus
           />
           <Btn onClick={submitName}>Continue</Btn>
         </HomeWrap>
-      </Center>
+      </Page>
     );
   }
 
@@ -233,12 +235,11 @@ function EventPage({ slug }) {
         <Summary>
           {summary.map(([date, names]) => (
             <SummaryRow key={date}>
-              <SDate>{fmtDisplay(date)}</SDate>
-              <SNames>
-                {names.map((n) => (
-                  <Name key={n} $me={n === name}>{n}</Name>
-                ))}
-              </SNames>
+              <SDateRow>
+                <SDate>{fmtDisplay(date)}</SDate>
+                <SCount>{names.length}</SCount>
+              </SDateRow>
+              <SNames>{names.join(", ")}</SNames>
             </SummaryRow>
           ))}
         </Summary>
@@ -258,13 +259,19 @@ const Center = styled.div`
   align-items: center;
   min-height: 100vh;
   padding: 24px;
+  @media (max-width: 600px) {
+    align-items: flex-start;
+    padding-top: 48px;
+  }
 `;
 
 const HomeWrap = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 24px;
+  width: 100%;
+  max-width: 400px;
 `;
 
 const Logo = styled.h1`
@@ -280,13 +287,16 @@ const Tagline = styled.p`
 
 const Btn = styled.button`
   background: #111;
-  color: #fff;
   border: none;
-  padding: 12px 36px;
   border-radius: 8px;
+  padding: 12px 0;
+  width: 100%;
   font-family: inherit;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   cursor: pointer;
   transition: opacity 0.15s;
   &:hover {
@@ -304,8 +314,9 @@ const NameInput = styled.input`
   padding: 12px 16px;
   font-family: inherit;
   font-size: 18px;
+  text-transform: uppercase;
   outline: none;
-  width: 220px;
+  width: 100%;
   text-align: center;
   &:focus {
     border-color: #111;
@@ -343,7 +354,7 @@ const Footer = styled.div`
 const CopyBtn = styled.button`
   background: #111;
   border: none;
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 12px 0;
   width: 100%;
   font-family: inherit;
@@ -445,6 +456,7 @@ const DayNum = styled.span`
   background: ${(p) => (p.$selected ? "#111" : "transparent")};
   color: ${(p) => (p.$selected ? "#fff" : p.$past ? "#ccc" : "#333")};
   transition: all 0.15s;
+  ${Cell}:active &,
   ${Cell}:hover & {
     background: ${(p) => (p.$past ? "transparent" : p.$selected ? "#111" : "#f0f0f0")};
   }
@@ -467,27 +479,37 @@ const Summary = styled.div`
 
 const SummaryRow = styled.div`
   display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+`;
+
+const SDateRow = styled.div`
+  display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 10px 0;
 `;
 
 const SDate = styled.span`
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 700;
   color: #333;
   flex-shrink: 0;
 `;
 
+const SCount = styled.span`
+  font-size: 16px;
+  color: #999;
+  font-weight: 400;
+`;
+
 const SNames = styled.div`
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  font-size: 16px;
+  color: #111;
 `;
 
 const Name = styled.span`
   font-size: 16px;
-  color: ${(p) => (p.$me ? "#111" : "#999")};
-  font-weight: ${(p) => (p.$me ? "500" : "400")};
+  color: #111;
+  font-weight: 400;
 `;
