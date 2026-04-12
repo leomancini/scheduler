@@ -9,7 +9,7 @@
   --fg: #111;
   --fg-muted: #ccc;
   --bg-hover: #f5f5f5;
-  --border: #ddd;
+  --border: #eee;
 }
 
 @media (prefers-color-scheme: dark) {
