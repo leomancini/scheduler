@@ -1,0 +1,10 @@
+{
+  "app_id": "scheduler",
+  "app_name": "Scheduler",
+  "domain": "https://scheduler.leo.gd",
+  "host": "localhost",
+  "port": "3129",
+  "author": "leo",
+  "anthropic": false,
+  "created_on": "Sun Apr 12 11:33:24 AM EDT 2026"
+}
